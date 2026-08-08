@@ -797,7 +797,6 @@ function App() {
   return (
     <>
       <DynamicBackground currentView={view} />
-      <a href="#" className="parents-corner" onClick={(e) => { e.preventDefault(); clickSound.play(); setModalOpen(true); setAnswerStatus(null); }}><span className="parents-icon">ℹ️</span> Ата-аналарға кеңес</a>
 
       <div className="main-container">
         
