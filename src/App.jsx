@@ -804,7 +804,7 @@ function App() {
         {/* ...MAIN MENUS... */}
         {view === 'main' && (
           <AnimatePresence>
-            <motion.div initial={{ opacity: 0, x: -50 }} animate={{ opacity: 1, x: 0 }} style={{ display: 'flex', width: '100%', flexDirection: window.innerWidth <= 1024 ? 'column' : 'row', gap: '40px', alignItems: 'center' }}>
+            <motion.div initial={{ opacity: 0, x: -50 }} animate={{ opacity: 1, x: 0 }} className='menu-layout'>
               <Mascot customText={<>Сәлем, балақай! 👋 <br /> Бүгін не ойнаймыз?</>} />
               <div className="cards-grid">
                 {mainCards.map(card => (
@@ -830,7 +830,7 @@ function App() {
         {/* ...LESSONS MENU... */}
         {view === 'lessons_menu' && (
           <AnimatePresence>
-            <motion.div initial={{ opacity: 0, x: 50 }} animate={{ opacity: 1, x: 0 }} style={{ display: 'flex', width: '100%', flexDirection: window.innerWidth <= 1024 ? 'column' : 'row', gap: '40px', alignItems: 'center' }}>
+            <motion.div initial={{ opacity: 0, x: 50 }} animate={{ opacity: 1, x: 0 }} className='menu-layout'>
               <GlobalBackButton onClick={() => { clickSound.play(); setView('main'); }} />
               <Mascot customText="Бүгін не үйренеміз? 🎓" />
               <div className="cards-grid">
@@ -850,7 +850,7 @@ function App() {
         {/* ...GAMES MENU... */}
         {view === 'games_menu' && (
           <AnimatePresence>
-            <motion.div initial={{ opacity: 0, x: 50 }} animate={{ opacity: 1, x: 0 }} style={{ display: 'flex', width: '100%', flexDirection: window.innerWidth <= 1024 ? 'column' : 'row', gap: '40px', alignItems: 'center' }}>
+            <motion.div initial={{ opacity: 0, x: 50 }} animate={{ opacity: 1, x: 0 }} className='menu-layout'>
               <GlobalBackButton onClick={() => { clickSound.play(); setView('main'); }} />
               <Mascot customText="Қандай ойын ойнаймыз? 🎲" />
               <div className="cards-grid">
@@ -1236,7 +1236,7 @@ function App() {
         {/* --- ӘДЕТТЕР MENU --- */}
         {view === 'habits_menu' && (
           <AnimatePresence mode="wait">
-            <motion.div key="habits_menu" initial={{ opacity: 0, x: 50 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -50 }} style={{ display: 'flex', width: '100%', flexDirection: window.innerWidth <= 1024 ? 'column' : 'row', gap: '40px', alignItems: 'center', justifyContent: 'center' }}>
+            <motion.div key="habits_menu" initial={{ opacity: 0, x: 50 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -50 }} className='menu-layout menu-layout-center'>
               <GlobalBackButton onClick={() => { clickSound.play(); setView('main'); }} />
               <Mascot customText="Пайдалы әдеттерді үйренейік!" />
               <div className="cards-grid">
@@ -1410,7 +1410,7 @@ function App() {
         {/* --- ЛОГИКА MENU --- */}
         {view === 'logic_menu' && (
           <AnimatePresence mode="wait">
-            <motion.div key="logic_menu" initial={{ opacity: 0, x: 50 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -50 }} style={{ display: 'flex', width: '100%', flexDirection: window.innerWidth <= 1024 ? 'column' : 'row', gap: '40px', alignItems: 'center' }}>
+            <motion.div key="logic_menu" initial={{ opacity: 0, x: 50 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -50 }} className='menu-layout'>
               <GlobalBackButton onClick={() => { clickSound.play(); setView('main'); }} />
               <Mascot customText="Ойлануды жаттықтырайық! 🧩" />
               <div className="cards-grid">
@@ -1530,7 +1530,7 @@ function App() {
         {/* --- ШЫҒАРМАШЫЛЫҚ MENU --- */}
         {view === 'art_menu' && (
           <AnimatePresence mode="wait">
-            <motion.div key="art_menu" initial={{ opacity: 0, x: 50 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -50 }} style={{ display: 'flex', width: '100%', flexDirection: window.innerWidth <= 1024 ? 'column' : 'row', gap: '40px', alignItems: 'center', justifyContent: 'center' }}>
+            <motion.div key="art_menu" initial={{ opacity: 0, x: 50 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -50 }} className='menu-layout menu-layout-center'>
               <GlobalBackButton onClick={() => { clickSound.play(); setView('main'); }} />
               <Mascot customText="Сурет саламыз ба? 🎨" />
               <div className="cards-grid" style={{ gridTemplateColumns: 'repeat(2, 1fr)', maxWidth: '600px', width: '100%' }}>
@@ -1638,12 +1638,12 @@ function App() {
           <AnimatePresence mode="wait">
             <motion.div initial={{ opacity: 0, scale: 0.8 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 1.2 }} className="lesson-container" style={{ paddingTop: '60px' }}>
               <GlobalBackButton onClick={() => { clickSound.play(); setView('games_menu'); }} />
-              <div style={{ display: 'grid', gridTemplateColumns: window.innerWidth < 600 ? 'repeat(3, 1fr)' : 'repeat(4, 1fr)', gap: '15px', maxWidth: '500px', width: '100%' }}>
+              <div className='memory-grid'>
                 {memoryCards.map((card, idx) => (
                   <motion.div key={idx} onClick={() => handleMemoryCardClick(idx)} style={{ aspectRatio: '1/1', perspective: '1000px', cursor: 'pointer' }} whileHover={!card.isFlipped && !card.isMatched ? { scale: 1.05 } : {}} whileTap={!card.isFlipped && !card.isMatched ? { scale: 0.95 } : {}}>
                     <motion.div style={{ width: '100%', height: '100%', position: 'relative', transformStyle: 'preserve-3d' }} animate={{ rotateY: card.isFlipped || card.isMatched ? 180 : 0 }} transition={{ duration: 0.4, type: 'spring', stiffness: 200, damping: 20 }}>
                       <div style={{ position: 'absolute', width: '100%', height: '100%', backfaceVisibility: 'hidden', backgroundColor: 'var(--color-2)', borderRadius: '15px', border: '4px solid white', boxShadow: '0 5px 15px rgba(0,0,0,0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '2rem', color: 'white', fontWeight: 'bold' }}>?</div>
-                      <div style={{ position: 'absolute', width: '100%', height: '100%', backfaceVisibility: 'hidden', backgroundColor: card.isMatched ? '#d4edda' : 'white', borderRadius: '15px', border: card.isMatched ? '4px solid #28a745' : '4px solid var(--color-2)', transform: 'rotateY(180deg)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: window.innerWidth < 600 ? '3rem' : '4rem', boxShadow: '0 5px 15px rgba(0,0,0,0.1)' }}>{card.icon}</div>
+                      <div className="memory-card-icon" style={{ position: 'absolute', width: '100%', height: '100%', backfaceVisibility: 'hidden', backgroundColor: card.isMatched ? '#d4edda' : 'white', borderRadius: '15px', border: card.isMatched ? '4px solid #28a745' : '4px solid var(--color-2)', transform: 'rotateY(180deg)', display: 'flex', alignItems: 'center', justifyContent: 'center',  boxShadow: '0 5px 15px rgba(0,0,0,0.1)' }}>{card.icon}</div>
                     </motion.div>
                   </motion.div>
                 ))}
@@ -1659,7 +1659,7 @@ function App() {
               <GlobalBackButton onClick={() => { clickSound.play(); setView('games_menu'); }} />
               
               <DndContext onDragEnd={handlePuzzleDragEnd} collisionDetection={closestCenter}>
-                <div style={{ display: 'flex', flexDirection: window.innerWidth < 800 ? 'column' : 'row', gap: '40px', alignItems: 'center' }}>
+                <div className='responsive-row'>
                   
                   {/* Панель с доступными деталями */}
                   <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '10px', padding: '20px', backgroundColor: '#fff', borderRadius: '20px', boxShadow: '0 10px 30px rgba(0,0,0,0.1)', minHeight: '180px' }}>
@@ -1738,7 +1738,7 @@ function App() {
             <motion.div initial={{ opacity: 0, scale: 0.8 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 1.2 }} className="lesson-container" style={{ paddingTop: '60px' }}>
               <GlobalBackButton onClick={() => { clickSound.play(); setView('games_menu'); }} />
               
-              <div style={{ display: 'flex', flexDirection: window.innerWidth < 800 ? 'column' : 'row', gap: '40px', alignItems: 'center' }}>
+              <div className='responsive-row'>
                 
                 {/* Сетка лабиринта */}
                 <div style={{ display: 'grid', gridTemplateColumns: `repeat(${mazeSize}, 60px)`, gridTemplateRows: `repeat(${mazeSize}, 60px)`, gap: '5px', backgroundColor: 'var(--color-1)', padding: '10px', borderRadius: '15px' }}>
