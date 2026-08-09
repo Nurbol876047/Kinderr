@@ -345,6 +345,44 @@ function App() {
   
   const [showSoon, setShowSoon] = useState(false);
   
+  // Ата-аналарға кеңес
+  const [showParentsAuth, setShowParentsAuth] = useState(false);
+  const [parentsAuthQuestion, setParentsAuthQuestion] = useState({ q: '7 + 8 = ?', options: [14, 15, 16], correct: 15 });
+  const [parentsAuthError, setParentsAuthError] = useState(false);
+  const [contactSent, setContactSent] = useState(false);
+
+  const generateNewAuthQuestion = () => {
+    const a = Math.floor(Math.random() * 10) + 5;
+    const b = Math.floor(Math.random() * 10) + 5;
+    const correct = a + b;
+    const options = [correct, correct - 1, correct + 2].sort(() => Math.random() - 0.5);
+    setParentsAuthQuestion({ q: `${a} + ${b} = ?`, options, correct });
+  };
+
+  const handleParentsAuth = (ans) => {
+    if (ans === parentsAuthQuestion.correct) {
+      setShowParentsAuth(false);
+      setView('parents_corner');
+    } else {
+      setParentsAuthError(true);
+      generateNewAuthQuestion();
+      setTimeout(() => setParentsAuthError(false), 2000);
+    }
+  };
+  
+  const [openFaq, setOpenFaq] = useState(null);
+  const [openAdvice, setOpenAdvice] = useState({});
+  const toggleAdvice = (id) => setOpenAdvice(prev => ({ ...prev, [id]: !prev[id] }));
+
+  // Құрастыру (Construction)
+  const [constructShapes, setConstructShapes] = useState([]);
+  const [constructQuizIdx, setConstructQuizIdx] = useState(0);
+  const [constructQuizFinished, setConstructQuizFinished] = useState(false);
+  const [constructQuizFeedback, setConstructQuizFeedback] = useState(null);
+  const [showBuildResult, setShowBuildResult] = useState(false);
+  const [activeStepModel, setActiveStepModel] = useState(null);
+  const [currentStepIdx, setCurrentStepIdx] = useState(0);
+
   // Ойындар
   const [memoryCards, setMemoryCards] = useState([]);
   const [flippedIndices, setFlippedIndices] = useState([]);
@@ -532,13 +570,15 @@ function App() {
   };
 
   const mainCards = [
-    { id: 1, icon: '📚', title: 'Сабақтар', colorClass: 'card-1', action: 'lessons_menu' },
+    { id: 1, icon: '📚', title: 'Ұйымдастырылған іс-әрекет', colorClass: 'card-1', action: 'lessons_menu' },
     { id: 2, icon: '🎮', title: 'Ойындар', colorClass: 'card-2', action: 'games_menu' },
     { id: 3, icon: '🚦', title: 'Жол ережесі', colorClass: 'card-3', action: 'rules_start' },
     { id: 4, icon: '🦺', title: 'Қауіпсіздік', colorClass: 'card-4', action: 'safety_start' },
     { id: 5, icon: '🍎', title: 'Әдеттер', colorClass: 'card-5', action: 'habits_menu' },
     { id: 6, icon: '🎨', title: 'Шығармашылық', colorClass: 'card-6', action: 'art_menu' },
     { id: 7, icon: '🧩', title: 'Логика', colorClass: 'card-7', action: 'logic_menu' },
+    { id: 8, icon: '🧱', title: 'Құрастыру', colorClass: 'card-2', action: 'construction_menu' },
+    { id: 9, icon: '👨‍👩‍👧‍👦', title: 'Ата-аналарға кеңес', colorClass: 'card-5', action: 'parents_auth' },
   ];
 
   const lessonMenuCards = [
@@ -581,6 +621,106 @@ function App() {
   const shapesLessonData = [ { text: "Дөңгелек", type: "circle", color: "#FF3B30", items: ["⚽", "☀️"], audio: "/shape_circle.mp3" }, { text: "Шаршы", type: "square", color: "#007AFF", items: ["🎁", "🖼️"], audio: "/shape_square.mp3" }, { text: "Үшбұрыш", type: "triangle", color: "#34C759", items: ["🍕", "⛺"], audio: "/shape_triangle.mp3" }, { text: "Тіктөртбұрыш", type: "rect", color: "#FF9500", items: ["🚪", "📱"], audio: "/shape_rect.mp3" }, { text: "Жұлдыз", type: "star", color: "#FFCC00", items: ["🌟", "🌠"], audio: "/shape_star.mp3" }, { text: "Жүрек", type: "heart", color: "#FF2D55", items: ["💖", "🍓"], audio: "/shape_heart.mp3" } ];
   const shapesQuizQuestions = [ { icon: '⚽', options: ["triangle", "square", "circle"], correct: "circle" }, { icon: '🍕', options: ["triangle", "circle", "rect"], correct: "triangle" }, { icon: '📱', options: ["star", "rect", "heart"], correct: "rect" } ];
 
+  const constructionQuizData = [
+    { id: 1, image: [ {type: 'square', color: '#FFCC00', x: 50, y: 50}, {type: 'triangle', color: '#FF3B30', x: 50, y: -30} ], options: [{text: 'Үй', icon: '🏠'}, {text: 'Машина', icon: '🚗'}, {text: 'Зымыран', icon: '🚀'}], correct: 'Үй' },
+    { id: 2, image: [ {type: 'rect', color: '#007AFF', x: 60, y: 40}, {type: 'circle', color: '#333', x: 20, y: 70, size: '40px'}, {type: 'circle', color: '#333', x: 100, y: 70, size: '40px'} ], options: [{text: 'Үй', icon: '🏠'}, {text: 'Машина', icon: '🚗'}, {text: 'Кеме', icon: '🚢'}], correct: 'Машина' },
+    { id: 3, image: [ {type: 'rect', color: '#FF9500', x: 50, y: 40, h: '80px', w: '40px'}, {type: 'triangle', color: '#34C759', x: 50, y: -20}, {type: 'triangle', color: '#FF3B30', x: 50, y: 100, rotate: 180} ], options: [{text: 'Зымыран', icon: '🚀'}, {text: 'Мұнара', icon: '🗼'}, {text: 'Гүл', icon: '🌸'}], correct: 'Зымыран' },
+    { id: 4, image: [ {type: 'rect', color: '#34C759', x: 50, y: 80, h: '30px'}, {type: 'rect', color: '#34C759', x: 50, y: 40, h: '30px'}, {type: 'rect', color: '#34C759', x: 50, y: 0, h: '30px'} ], options: [{text: 'Мұнара', icon: '🗼'}, {text: 'Ёлка', icon: '🎄'}, {text: 'Адам', icon: '🧍'}], correct: 'Мұнара' },
+    { id: 5, image: [ {type: 'triangle', color: '#34C759', x: 50, y: 60}, {type: 'triangle', color: '#34C759', x: 50, y: 30}, {type: 'triangle', color: '#34C759', x: 50, y: 0} ], options: [{text: 'Мұнара', icon: '🗼'}, {text: 'Ёлка', icon: '🎄'}, {text: 'Гүл', icon: '🌸'}], correct: 'Ёлка' }
+  ];
+
+  const constructionStepsData = [
+    {
+      id: 'tower', title: 'Мұнара', level: 'Жеңіл', color: 'bg-green-100 border-green-400',
+      resultImg: [ {type: 'square', color: '#007AFF', x:50, y:80, size: '60px'}, {type: 'square', color: '#FF3B30', x:50, y:30, size: '60px'}, {type: 'triangle', color: '#FFCC00', x:50, y:-20, size: '60px'} ],
+      steps: [
+        { text: '1-қадам: Көк текшені қой', img: [{type: 'square', color: '#007AFF', x:50, y:80, size: '60px'}] },
+        { text: '2-қадам: Үстіне қызыл текшені қой', img: [{type: 'square', color: '#007AFF', x:50, y:80, size: '60px'}, {type: 'square', color: '#FF3B30', x:50, y:30, size: '60px'}] },
+        { text: '3-қадам: Ең жоғарыға сары үшбұрыш қой', img: [{type: 'square', color: '#007AFF', x:50, y:80, size: '60px'}, {type: 'square', color: '#FF3B30', x:50, y:30, size: '60px'}, {type: 'triangle', color: '#FFCC00', x:50, y:-20, size: '60px'}] },
+      ]
+    },
+    {
+      id: 'house', title: 'Үй', level: 'Орташа', color: 'bg-orange-100 border-orange-400',
+      resultImg: [ {type: 'square', color: '#FFCC00', x:50, y:60, size: '80px'}, {type: 'triangle', color: '#FF3B30', x:50, y:10, size: '80px'} ],
+      steps: [
+        { text: '1-қадам: Сары текшені қой', img: [{type: 'square', color: '#FFCC00', x:50, y:60, size: '80px'}] },
+        { text: '2-қадам: Үстіне қызыл шатыр қой', img: [{type: 'square', color: '#FFCC00', x:50, y:60, size: '80px'}, {type: 'triangle', color: '#FF3B30', x:50, y:10, size: '80px'}] },
+      ]
+    },
+    {
+      id: 'tree', title: 'Шырша', level: 'Орташа', color: 'bg-green-100 border-green-500',
+      resultImg: [ {type: 'square', color: '#A2845E', x:50, y:90, size: '40px'}, {type: 'triangle', color: '#34C759', x:50, y:50, size: '70px'}, {type: 'triangle', color: '#34C759', x:50, y:20, size: '60px'}, {type: 'triangle', color: '#34C759', x:50, y:-10, size: '50px'} ],
+      steps: [
+        { text: '1-қадам: Қоңыр текшені (діңгек) қой', img: [{type: 'square', color: '#A2845E', x:50, y:90, size: '40px'}] },
+        { text: '2-қадам: Үлкен жасыл үшбұрышты қой', img: [{type: 'square', color: '#A2845E', x:50, y:90, size: '40px'}, {type: 'triangle', color: '#34C759', x:50, y:50, size: '70px'}] },
+        { text: '3-қадам: Орташа жасыл үшбұрышты үстіне қой', img: [{type: 'square', color: '#A2845E', x:50, y:90, size: '40px'}, {type: 'triangle', color: '#34C759', x:50, y:50, size: '70px'}, {type: 'triangle', color: '#34C759', x:50, y:20, size: '60px'}] },
+        { text: '4-қадам: Ең кішкентай үшбұрышты төбесіне қой', img: [{type: 'square', color: '#A2845E', x:50, y:90, size: '40px'}, {type: 'triangle', color: '#34C759', x:50, y:50, size: '70px'}, {type: 'triangle', color: '#34C759', x:50, y:20, size: '60px'}, {type: 'triangle', color: '#34C759', x:50, y:-10, size: '50px'}] },
+      ]
+    },
+    {
+      id: 'car', title: 'Машина', level: 'Қиын', color: 'bg-blue-100 border-blue-400',
+      resultImg: [ {type: 'rect', color: '#007AFF', x:50, y:50, size: '90px'}, {type: 'circle', color: '#333', x:25, y:70, size: '30px'}, {type: 'circle', color: '#333', x:75, y:70, size: '30px'}, {type: 'square', color: '#FF3B30', x:40, y:15, size: '40px'} ],
+      steps: [
+        { text: '1-қадам: Көк тіктөртбұрышты қой', img: [{type: 'rect', color: '#007AFF', x:50, y:50, size: '90px'}] },
+        { text: '2-қадам: Астына екі дөңгелек қой', img: [{type: 'rect', color: '#007AFF', x:50, y:50, size: '90px'}, {type: 'circle', color: '#333', x:25, y:70, size: '30px'}, {type: 'circle', color: '#333', x:75, y:70, size: '30px'}] },
+        { text: '3-қадам: Үстіне қызыл кабина қой', img: [{type: 'rect', color: '#007AFF', x:50, y:50, size: '90px'}, {type: 'circle', color: '#333', x:25, y:70, size: '30px'}, {type: 'circle', color: '#333', x:75, y:70, size: '30px'}, {type: 'square', color: '#FF3B30', x:40, y:15, size: '40px'}] },
+      ]
+    },
+    {
+      id: 'rocket', title: 'Зымыран', level: 'Жеңіл', color: 'bg-purple-100 border-purple-400',
+      resultImg: [ {type: 'rect', color: '#FFCC00', x: 50, y: 50, size: '80px', rotate: 90}, {type: 'triangle', color: '#FF3B30', x: 50, y: -10, size: '55px'}, {type: 'triangle', color: '#007AFF', x: 25, y: 70, size: '40px', rotate: -45}, {type: 'triangle', color: '#007AFF', x: 75, y: 70, size: '40px', rotate: 45} ],
+      steps: [
+        { text: '1-қадам: Сары тіктөртбұрышты (денесін) қой', img: [{type: 'rect', color: '#FFCC00', x: 50, y: 50, size: '80px', rotate: 90}] },
+        { text: '2-қадам: Төбесіне қызыл үшбұрышты қой', img: [{type: 'rect', color: '#FFCC00', x: 50, y: 50, size: '80px', rotate: 90}, {type: 'triangle', color: '#FF3B30', x: 50, y: -10, size: '55px'}] },
+        { text: '3-қадам: Екі жағына көк қанаттарын қой', img: [{type: 'rect', color: '#FFCC00', x: 50, y: 50, size: '80px', rotate: 90}, {type: 'triangle', color: '#FF3B30', x: 50, y: -10, size: '55px'}, {type: 'triangle', color: '#007AFF', x: 25, y: 70, size: '40px', rotate: -45}, {type: 'triangle', color: '#007AFF', x: 75, y: 70, size: '40px', rotate: 45}] }
+      ]
+    },
+    {
+      id: 'robot', title: 'Робот', level: 'Орташа', color: 'bg-gray-200 border-gray-400',
+      resultImg: [ {type: 'square', color: '#A2845E', x:50, y:15, size:'40px'}, {type: 'square', color: '#007AFF', x:50, y:60, size:'50px'}, {type: 'rect', color: '#FFCC00', x:15, y:60, size:'30px', rotate: 90}, {type: 'rect', color: '#FFCC00', x:85, y:60, size:'30px', rotate: 90}, {type: 'rect', color: '#FFCC00', x:35, y:100, size:'30px', rotate: 90}, {type: 'rect', color: '#FFCC00', x:65, y:100, size:'30px', rotate: 90}, {type: 'triangle', color: '#FF3B30', x:50, y:-10, size:'20px'} ],
+      steps: [
+        { text: '1-қадам: Көк текшені (денесін) қой', img: [{type: 'square', color: '#007AFF', x:50, y:60, size:'50px'}] },
+        { text: '2-қадам: Үстіне қоңыр текшені (басын) қой', img: [{type: 'square', color: '#007AFF', x:50, y:60, size:'50px'}, {type: 'square', color: '#A2845E', x:50, y:15, size:'40px'}] },
+        { text: '3-қадам: Басына қызыл үшбұрышты (антенна) қой', img: [{type: 'square', color: '#007AFF', x:50, y:60, size:'50px'}, {type: 'square', color: '#A2845E', x:50, y:15, size:'40px'}, {type: 'triangle', color: '#FF3B30', x:50, y:-10, size:'20px'}] },
+        { text: '4-қадам: Екі жағына сары қолдарын қой', img: [{type: 'square', color: '#007AFF', x:50, y:60, size:'50px'}, {type: 'square', color: '#A2845E', x:50, y:15, size:'40px'}, {type: 'triangle', color: '#FF3B30', x:50, y:-10, size:'20px'}, {type: 'rect', color: '#FFCC00', x:15, y:60, size:'30px', rotate: 90}, {type: 'rect', color: '#FFCC00', x:85, y:60, size:'30px', rotate: 90}] },
+        { text: '5-қадам: Астына сары аяқтарын қой', img: [{type: 'square', color: '#007AFF', x:50, y:60, size:'50px'}, {type: 'square', color: '#A2845E', x:50, y:15, size:'40px'}, {type: 'triangle', color: '#FF3B30', x:50, y:-10, size:'20px'}, {type: 'rect', color: '#FFCC00', x:15, y:60, size:'30px', rotate: 90}, {type: 'rect', color: '#FFCC00', x:85, y:60, size:'30px', rotate: 90}, {type: 'rect', color: '#FFCC00', x:35, y:100, size:'30px', rotate: 90}, {type: 'rect', color: '#FFCC00', x:65, y:100, size:'30px', rotate: 90}] }
+      ]
+    },
+    {
+      id: 'ship', title: 'Кеме', level: 'Орташа', color: 'bg-cyan-100 border-cyan-400',
+      resultImg: [ {type: 'rect', color: '#FF3B30', x:50, y:80, size:'100px'}, {type: 'rect', color: '#A2845E', x:50, y:45, size:'50px', rotate: 90}, {type: 'triangle', color: '#007AFF', x:65, y:40, size:'40px', rotate: 90}, {type: 'triangle', color: '#007AFF', x:35, y:50, size:'30px', rotate: -90}, {type: 'triangle', color: '#FFCC00', x:50, y:15, size:'20px', rotate: 90}, {type: 'circle', color: '#FFF', x:50, y:80, size:'20px'} ],
+      steps: [
+        { text: '1-қадам: Қызыл тіктөртбұрышты (қайықты) қой', img: [{type: 'rect', color: '#FF3B30', x:50, y:80, size:'100px'}] },
+        { text: '2-қадам: Ортасына қоңыр мачтаны қой', img: [{type: 'rect', color: '#FF3B30', x:50, y:80, size:'100px'}, {type: 'rect', color: '#A2845E', x:50, y:45, size:'50px', rotate: 90}] },
+        { text: '3-қадам: Екі жағына көк желкендерді (үшбұрыштар) қой', img: [{type: 'rect', color: '#FF3B30', x:50, y:80, size:'100px'}, {type: 'rect', color: '#A2845E', x:50, y:45, size:'50px', rotate: 90}, {type: 'triangle', color: '#007AFF', x:65, y:40, size:'40px', rotate: 90}, {type: 'triangle', color: '#007AFF', x:35, y:50, size:'30px', rotate: -90}] },
+        { text: '4-қадам: Төбесіне сары жалаушаны қой', img: [{type: 'rect', color: '#FF3B30', x:50, y:80, size:'100px'}, {type: 'rect', color: '#A2845E', x:50, y:45, size:'50px', rotate: 90}, {type: 'triangle', color: '#007AFF', x:65, y:40, size:'40px', rotate: 90}, {type: 'triangle', color: '#007AFF', x:35, y:50, size:'30px', rotate: -90}, {type: 'triangle', color: '#FFCC00', x:50, y:15, size:'20px', rotate: 90}] },
+        { text: '5-қадам: Қайыққа ақ терезе (дөңгелек) қой', img: [{type: 'rect', color: '#FF3B30', x:50, y:80, size:'100px'}, {type: 'rect', color: '#A2845E', x:50, y:45, size:'50px', rotate: 90}, {type: 'triangle', color: '#007AFF', x:65, y:40, size:'40px', rotate: 90}, {type: 'triangle', color: '#007AFF', x:35, y:50, size:'30px', rotate: -90}, {type: 'triangle', color: '#FFCC00', x:50, y:15, size:'20px', rotate: 90}, {type: 'circle', color: '#FFF', x:50, y:80, size:'20px'}] }
+      ]
+    },
+    {
+      id: 'castle', title: 'Қамал', level: 'Қиын', color: 'bg-stone-200 border-stone-400',
+      resultImg: [ {type: 'square', color: '#A2845E', x:20, y:80, size:'50px'}, {type: 'square', color: '#A2845E', x:80, y:80, size:'50px'}, {type: 'triangle', color: '#FF3B30', x:20, y:30, size:'50px'}, {type: 'triangle', color: '#FF3B30', x:80, y:30, size:'50px'}, {type: 'rect', color: '#FFCC00', x:50, y:90, size:'60px'}, {type: 'rect', color: '#333', x:50, y:100, size:'25px', rotate: 90}, {type: 'circle', color: '#007AFF', x:20, y:70, size:'15px'}, {type: 'circle', color: '#007AFF', x:80, y:70, size:'15px'}, {type: 'circle', color: '#FFCC00', x:50, y:0, size:'40px'} ],
+      steps: [
+        { text: '1-қадам: Екі қоңыр текшені (мұнараларды) қой', img: [{type: 'square', color: '#A2845E', x:20, y:80, size:'50px'}, {type: 'square', color: '#A2845E', x:80, y:80, size:'50px'}] },
+        { text: '2-қадам: Үстіне қызыл шатырларын қой', img: [{type: 'square', color: '#A2845E', x:20, y:80, size:'50px'}, {type: 'square', color: '#A2845E', x:80, y:80, size:'50px'}, {type: 'triangle', color: '#FF3B30', x:20, y:30, size:'50px'}, {type: 'triangle', color: '#FF3B30', x:80, y:30, size:'50px'}] },
+        { text: '3-қадам: Ортасына сары қабырғаны қой', img: [{type: 'square', color: '#A2845E', x:20, y:80, size:'50px'}, {type: 'square', color: '#A2845E', x:80, y:80, size:'50px'}, {type: 'triangle', color: '#FF3B30', x:20, y:30, size:'50px'}, {type: 'triangle', color: '#FF3B30', x:80, y:30, size:'50px'}, {type: 'rect', color: '#FFCC00', x:50, y:90, size:'60px'}] },
+        { text: '4-қадам: Қабырғаға қара есікті қой', img: [{type: 'square', color: '#A2845E', x:20, y:80, size:'50px'}, {type: 'square', color: '#A2845E', x:80, y:80, size:'50px'}, {type: 'triangle', color: '#FF3B30', x:20, y:30, size:'50px'}, {type: 'triangle', color: '#FF3B30', x:80, y:30, size:'50px'}, {type: 'rect', color: '#FFCC00', x:50, y:90, size:'60px'}, {type: 'rect', color: '#333', x:50, y:100, size:'25px', rotate: 90}] },
+        { text: '5-қадам: Мұнараларға көк терезелерді қой', img: [{type: 'square', color: '#A2845E', x:20, y:80, size:'50px'}, {type: 'square', color: '#A2845E', x:80, y:80, size:'50px'}, {type: 'triangle', color: '#FF3B30', x:20, y:30, size:'50px'}, {type: 'triangle', color: '#FF3B30', x:80, y:30, size:'50px'}, {type: 'rect', color: '#FFCC00', x:50, y:90, size:'60px'}, {type: 'rect', color: '#333', x:50, y:100, size:'25px', rotate: 90}, {type: 'circle', color: '#007AFF', x:20, y:70, size:'15px'}, {type: 'circle', color: '#007AFF', x:80, y:70, size:'15px'}] },
+        { text: '6-қадам: Жоғарыға сары күнді қой', img: [{type: 'square', color: '#A2845E', x:20, y:80, size:'50px'}, {type: 'square', color: '#A2845E', x:80, y:80, size:'50px'}, {type: 'triangle', color: '#FF3B30', x:20, y:30, size:'50px'}, {type: 'triangle', color: '#FF3B30', x:80, y:30, size:'50px'}, {type: 'rect', color: '#FFCC00', x:50, y:90, size:'60px'}, {type: 'rect', color: '#333', x:50, y:100, size:'25px', rotate: 90}, {type: 'circle', color: '#007AFF', x:20, y:70, size:'15px'}, {type: 'circle', color: '#007AFF', x:80, y:70, size:'15px'}, {type: 'circle', color: '#FFCC00', x:50, y:0, size:'40px'}] }
+      ]
+    },
+    {
+      id: 'flower', title: 'Гүл', level: 'Жеңіл', color: 'bg-pink-100 border-pink-400',
+      resultImg: [ {type: 'rect', color: '#34C759', x:50, y:100, size:'50px', rotate: 90}, {type: 'circle', color: '#FFCC00', x:50, y:40, size:'40px'}, {type: 'circle', color: '#FF2D55', x:50, y:10, size:'30px'}, {type: 'circle', color: '#FF2D55', x:50, y:70, size:'30px'}, {type: 'circle', color: '#FF2D55', x:20, y:40, size:'30px'}, {type: 'circle', color: '#FF2D55', x:80, y:40, size:'30px'} ],
+      steps: [
+        { text: '1-қадам: Жасыл тіктөртбұрышты (сабағын) қой', img: [{type: 'rect', color: '#34C759', x:50, y:100, size:'50px', rotate: 90}] },
+        { text: '2-қадам: Ортасына сары дөңгелек қой', img: [{type: 'rect', color: '#34C759', x:50, y:100, size:'50px', rotate: 90}, {type: 'circle', color: '#FFCC00', x:50, y:40, size:'40px'}] },
+        { text: '3-қадам: Жоғары және төмен қызыл жапырақшаларын қой', img: [{type: 'rect', color: '#34C759', x:50, y:100, size:'50px', rotate: 90}, {type: 'circle', color: '#FFCC00', x:50, y:40, size:'40px'}, {type: 'circle', color: '#FF2D55', x:50, y:10, size:'30px'}, {type: 'circle', color: '#FF2D55', x:50, y:70, size:'30px'}] },
+        { text: '4-қадам: Оң және сол жағына қызыл жапырақшаларын қой', img: [{type: 'rect', color: '#34C759', x:50, y:100, size:'50px', rotate: 90}, {type: 'circle', color: '#FFCC00', x:50, y:40, size:'40px'}, {type: 'circle', color: '#FF2D55', x:50, y:10, size:'30px'}, {type: 'circle', color: '#FF2D55', x:50, y:70, size:'30px'}, {type: 'circle', color: '#FF2D55', x:20, y:40, size:'30px'}, {type: 'circle', color: '#FF2D55', x:80, y:40, size:'30px'}] }
+      ]
+    },
+  ];
+
   const rulesQuizQuestions = [
     { text: "Қызыл жарық жанды. Не істейміз?", options: [{ id: 'stop', icon: '🛑' }, { id: 'walk', icon: '🚶' }], correct: 'stop' },
     { text: "Жолдан қай жерде өтеміз?", options: [{ id: 'zebra', icon: '🦓' }, { id: 'car', icon: '🚗' }], correct: 'zebra' },
@@ -612,6 +752,9 @@ function App() {
     else if (view === 'habits_sport') playAudio('/habits_sport.mp3');
     else if (view === 'art_menu') playAudio('/art_greet.mp3');
     else if (view === 'logic_menu') playAudio('/logic_greet.mp3');
+    else if (view === 'construction_menu') playAudio('/construction_greet.mp3');
+    else if (view === 'construction_build') playAudio('/construction_build.mp3');
+    else if (view === 'construction_quiz') playAudio(`/construction_quiz_${currentQuizIndex}.mp3`);
   }, [view, currentQuizIndex]);
 
   useEffect(() => {
@@ -802,9 +945,10 @@ function App() {
         
         {/* ...MAIN MENUS... */}
         {view === 'main' && (
-          <AnimatePresence>
-            <motion.div initial={{ opacity: 0, x: -50 }} animate={{ opacity: 1, x: 0 }} className='menu-layout'>
-              <Mascot customText={<>Сәлем, балақай! 👋 <br /> Бүгін не ойнаймыз?</>} />
+          <>
+            <AnimatePresence>
+              <motion.div initial={{ opacity: 0, x: -50 }} animate={{ opacity: 1, x: 0 }} className='menu-layout'>
+              <Mascot customText={<>Ойнайық және ойлайық! 👋</>} />
               <div className="cards-grid">
                 {mainCards.map(card => (
                   <motion.a href="#" key={card.id} className={`card ${card.colorClass}`} onClick={(e) => { 
@@ -816,6 +960,8 @@ function App() {
                     else if(card.action === 'habits_menu') setView('habits_menu');
                     else if(card.action === 'art_menu') setView('art_menu');
                     else if(card.action === 'logic_menu') setView('logic_menu');
+                    else if(card.action === 'construction_menu') setView('construction_menu');
+                    else if(card.action === 'parents_auth') { generateNewAuthQuestion(); setShowParentsAuth(true); }
                     else playAudio('/happy.mp3'); 
                   }} whileHover={{ scale: 1.05, rotate: card.id % 2 === 0 ? -3 : 3 }} whileTap={{ scale: 0.95 }}>
                     <div className="card-icon">{card.icon}</div><div className="card-title">{card.title}</div>
@@ -824,6 +970,7 @@ function App() {
               </div>
             </motion.div>
           </AnimatePresence>
+          </>
         )}
 
         {/* ...LESSONS MENU... */}
@@ -1819,6 +1966,604 @@ function App() {
             </div>
           </motion.div>
         )}
+        {view === 'parents_corner' && (
+          <div className="w-full max-w-5xl bg-white shadow-xl rounded-xl p-8 relative font-sans text-gray-800 z-50">
+            <button 
+              className="absolute top-4 right-6 text-gray-500 hover:text-gray-800 font-medium text-lg bg-transparent border-none cursor-pointer p-2"
+              onClick={() => setView('main')}
+            >
+              &larr; Артқа
+            </button>
+            <h1 className="text-3xl font-bold text-gray-800 mb-8 border-b pb-4">Ата-аналарға кеңес</h1>
+            
+            {/* 1. Қауіпсіздік туралы */}
+            <div className="mb-10">
+              <h2 className="text-xl font-bold text-gray-700 mb-4 flex items-center gap-2">
+                <svg className="w-6 h-6 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
+                Қауіпсіздік туралы
+              </h2>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                
+                {/* Жол қауіпсіздігі */}
+                <div className="bg-red-50 border-l-4 border-red-500 rounded-r-xl shadow-sm hover:shadow-md transition duration-300">
+                  <button onClick={() => toggleAdvice('adv1')} className="w-full text-left p-6 flex items-center justify-between cursor-pointer bg-transparent border-none">
+                    <div className="flex gap-4 items-center">
+                      <div className="text-red-500 shrink-0">
+                        <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"></path></svg>
+                      </div>
+                      <h3 className="font-bold text-gray-800 text-lg">Жол қауіпсіздігі туралы</h3>
+                    </div>
+                    <svg className={`w-5 h-5 text-red-500 shrink-0 transform transition-transform duration-300 ${openAdvice['adv1'] ? 'rotate-180' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7"></path></svg>
+                  </button>
+                  <AnimatePresence>
+                    {openAdvice['adv1'] && (
+                      <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.3 }} className="overflow-hidden">
+                        <div className="px-6 pb-6 pt-0 ml-[3.25rem]">
+                          <p className="text-gray-700 font-medium text-sm mb-1 leading-snug">Сайттағы жол ережелерін көшеге шыққанда бірге қайталаңыздар.</p>
+                          <p className="text-gray-500 text-sm leading-relaxed">Бағдаршамнан өтерде баладан қандай түс жанғанын және не істеу керектігін сұрап, білімін бекітіңіз.</p>
+                        </div>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                </div>
+
+                {/* Бейтаныс адамдармен */}
+                <div className="bg-red-50 border-l-4 border-red-500 rounded-r-xl shadow-sm hover:shadow-md transition duration-300">
+                  <button onClick={() => toggleAdvice('adv2')} className="w-full text-left p-6 flex items-center justify-between cursor-pointer bg-transparent border-none">
+                    <div className="flex gap-4 items-center">
+                      <div className="text-red-500 shrink-0">
+                        <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path></svg>
+                      </div>
+                      <h3 className="font-bold text-gray-800 text-lg">Бейтаныс адамдармен қауіпсіздік</h3>
+                    </div>
+                    <svg className={`w-5 h-5 text-red-500 shrink-0 transform transition-transform duration-300 ${openAdvice['adv2'] ? 'rotate-180' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7"></path></svg>
+                  </button>
+                  <AnimatePresence>
+                    {openAdvice['adv2'] && (
+                      <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.3 }} className="overflow-hidden">
+                        <div className="px-6 pb-6 pt-0 ml-[3.25rem]">
+                          <p className="text-gray-700 font-medium text-sm mb-1 leading-snug">Балаға бейтаныс адамдармен сөйлеспеуді және олардан ештеңе алмауды түсіндіріңіз.</p>
+                          <p className="text-gray-500 text-sm leading-relaxed">Егер адасып қалса, полиция немесе күзетшіден көмек сұрау керектігін үйретіңіз.</p>
+                        </div>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                </div>
+
+              </div>
+            </div>
+
+            {/* 2. Даму мен білім */}
+            <div className="mb-10">
+              <h2 className="text-xl font-bold text-gray-700 mb-4 flex items-center gap-2">
+                <svg className="w-6 h-6 text-teal-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path></svg>
+                Даму мен білім
+              </h2>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                
+                {/* Пайдалы әдеттер */}
+                <div className="bg-teal-50 border-l-4 border-teal-500 rounded-r-xl shadow-sm hover:shadow-md transition duration-300">
+                  <button onClick={() => toggleAdvice('adv3')} className="w-full text-left p-6 flex items-center justify-between cursor-pointer bg-transparent border-none">
+                    <div className="flex gap-4 items-center">
+                      <div className="text-teal-500 shrink-0">
+                        <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                      </div>
+                      <h3 className="font-bold text-gray-800 text-lg">Пайдалы әдеттерді бекіту</h3>
+                    </div>
+                    <svg className={`w-5 h-5 text-teal-500 shrink-0 transform transition-transform duration-300 ${openAdvice['adv3'] ? 'rotate-180' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7"></path></svg>
+                  </button>
+                  <AnimatePresence>
+                    {openAdvice['adv3'] && (
+                      <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.3 }} className="overflow-hidden">
+                        <div className="px-6 pb-6 pt-0 ml-[3.25rem]">
+                          <p className="text-gray-700 font-medium text-sm mb-1 leading-snug">Балаңыз тісін жуғанда немесе қолын тазалағанда оны міндетті түрде мақтаңыз.</p>
+                          <p className="text-gray-500 text-sm leading-relaxed">Күнделікті қайталанатын әрекеттерді ойынға айналдырсаңыз, бала оны қуана орындайды.</p>
+                        </div>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                </div>
+
+                {/* Ойын арқылы үйрету */}
+                <div className="bg-teal-50 border-l-4 border-teal-500 rounded-r-xl shadow-sm hover:shadow-md transition duration-300">
+                  <button onClick={() => toggleAdvice('adv4')} className="w-full text-left p-6 flex items-center justify-between cursor-pointer bg-transparent border-none">
+                    <div className="flex gap-4 items-center">
+                      <div className="text-teal-500 shrink-0">
+                        <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M14 10l-2 1m0 0l-2-1m2 1v2.5M20 7l-2 1m2-1l-2-1m2 1v2.5M14 4l-2-1-2 1M4 7l2-1M4 7l2 1M4 7v2.5M12 21l-2-1m2 1l2-1m-2 1v-2.5M6 18l-2-1v-2.5M18 18l2-1v-2.5"></path></svg>
+                      </div>
+                      <h3 className="font-bold text-gray-800 text-lg">Ойын арқылы үйрету</h3>
+                    </div>
+                    <svg className={`w-5 h-5 text-teal-500 shrink-0 transform transition-transform duration-300 ${openAdvice['adv4'] ? 'rotate-180' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7"></path></svg>
+                  </button>
+                  <AnimatePresence>
+                    {openAdvice['adv4'] && (
+                      <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.3 }} className="overflow-hidden">
+                        <div className="px-6 pb-6 pt-0 ml-[3.25rem]">
+                          <p className="text-gray-700 font-medium text-sm mb-1 leading-snug">Жас балалар үшін ең жақсы оқу құралы – ол ойын.</p>
+                          <p className="text-gray-500 text-sm leading-relaxed">Күрделі тапсырмаларды қызықты ойынға айналдырсаңыз, баланың есте сақтау және логикалық ойлау қабілеті жылдам дамиды.</p>
+                        </div>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                </div>
+
+              </div>
+            </div>
+
+            {/* 3. Эмоция мен мінез-құлық */}
+            <div>
+              <h2 className="text-xl font-bold text-gray-700 mb-4 flex items-center gap-2">
+                <svg className="w-6 h-6 text-purple-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M14.828 14.828a4 4 0 01-5.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                Эмоция мен мінез-құлық
+              </h2>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                
+                {/* Экран уақыты */}
+                <div className="bg-purple-50 border-l-4 border-purple-500 rounded-r-xl shadow-sm hover:shadow-md transition duration-300">
+                  <button onClick={() => toggleAdvice('adv5')} className="w-full text-left p-6 flex items-center justify-between cursor-pointer bg-transparent border-none">
+                    <div className="flex gap-4 items-center">
+                      <div className="text-purple-500 shrink-0">
+                        <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                      </div>
+                      <h3 className="font-bold text-gray-800 text-lg">Экран уақыты туралы</h3>
+                    </div>
+                    <svg className={`w-5 h-5 text-purple-500 shrink-0 transform transition-transform duration-300 ${openAdvice['adv5'] ? 'rotate-180' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7"></path></svg>
+                  </button>
+                  <AnimatePresence>
+                    {openAdvice['adv5'] && (
+                      <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.3 }} className="overflow-hidden">
+                        <div className="px-6 pb-6 pt-0 ml-[3.25rem]">
+                          <p className="text-gray-700 font-medium text-sm mb-1 leading-snug">Мектепке дейінгі балаларға күніне 30-40 минуттан артық гаджет қарау ұсынылмайды.</p>
+                          <p className="text-gray-500 text-sm leading-relaxed">Көру қабілетін сақтау үшін әр 15 минут сайын үзіліс жасап, көзге жаттығу жасатыңыз.</p>
+                        </div>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                </div>
+
+                {/* Эмоцияны түсіну */}
+                <div className="bg-purple-50 border-l-4 border-purple-500 rounded-r-xl shadow-sm hover:shadow-md transition duration-300">
+                  <button onClick={() => toggleAdvice('adv6')} className="w-full text-left p-6 flex items-center justify-between cursor-pointer bg-transparent border-none">
+                    <div className="flex gap-4 items-center">
+                      <div className="text-purple-500 shrink-0">
+                        <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"></path></svg>
+                      </div>
+                      <h3 className="font-bold text-gray-800 text-lg">Баланың эмоциясын түсіну</h3>
+                    </div>
+                    <svg className={`w-5 h-5 text-purple-500 shrink-0 transform transition-transform duration-300 ${openAdvice['adv6'] ? 'rotate-180' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7"></path></svg>
+                  </button>
+                  <AnimatePresence>
+                    {openAdvice['adv6'] && (
+                      <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.3 }} className="overflow-hidden">
+                        <div className="px-6 pb-6 pt-0 ml-[3.25rem]">
+                          <p className="text-gray-700 font-medium text-sm mb-1 leading-snug">Бала ашуланса немесе жыласа, оны ұрыспаңыз.</p>
+                          <p className="text-gray-500 text-sm leading-relaxed">Оның сезімін түсінетініңізді айтып, сабырға шақырыңыз және эмоциясын сөзбен жеткізуге көмектесіңіз.</p>
+                        </div>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                </div>
+
+              </div>
+            </div>
+
+            {/* 4. Жасқа сай даму */}
+            <div className="mt-10 mb-10">
+              <h2 className="text-xl font-bold text-gray-700 mb-4 flex items-center gap-2">
+                <svg className="w-6 h-6 text-orange-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path></svg>
+                Жасқа сай даму
+              </h2>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                
+                {/* 3 years */}
+                <div className="bg-orange-50 border-t-4 border-orange-400 rounded-b-xl shadow-sm hover:shadow-md transition duration-300">
+                  <button onClick={() => toggleAdvice('age3')} className="w-full text-left p-5 flex items-center justify-between cursor-pointer bg-transparent border-none">
+                    <span className="bg-orange-200 text-orange-800 text-sm font-bold px-3 py-1 rounded-full">3 жас</span>
+                    <svg className={`w-5 h-5 text-orange-500 shrink-0 transform transition-transform duration-300 ${openAdvice['age3'] ? 'rotate-180' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7"></path></svg>
+                  </button>
+                  <AnimatePresence>
+                    {openAdvice['age3'] && (
+                      <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.3 }} className="overflow-hidden">
+                        <div className="px-5 pb-5 pt-0">
+                          <ul className="text-gray-600 text-sm space-y-2 list-disc pl-4 marker:text-orange-400">
+                            <li>Сөздік қоры 250-300 сөз</li>
+                            <li>Өздігінен тамақтанады</li>
+                            <li>Қарапайым сұрақтар қояды ("Бұл не?")</li>
+                          </ul>
+                        </div>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                </div>
+
+                {/* 4 years */}
+                <div className="bg-orange-50 border-t-4 border-orange-400 rounded-b-xl shadow-sm hover:shadow-md transition duration-300">
+                  <button onClick={() => toggleAdvice('age4')} className="w-full text-left p-5 flex items-center justify-between cursor-pointer bg-transparent border-none">
+                    <span className="bg-orange-200 text-orange-800 text-sm font-bold px-3 py-1 rounded-full">4 жас</span>
+                    <svg className={`w-5 h-5 text-orange-500 shrink-0 transform transition-transform duration-300 ${openAdvice['age4'] ? 'rotate-180' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7"></path></svg>
+                  </button>
+                  <AnimatePresence>
+                    {openAdvice['age4'] && (
+                      <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.3 }} className="overflow-hidden">
+                        <div className="px-5 pb-5 pt-0">
+                          <ul className="text-gray-600 text-sm space-y-2 list-disc pl-4 marker:text-orange-400">
+                            <li>Сөйлемдер құрап сөйлейді</li>
+                            <li>Түстерді және пішіндерді ажыратады</li>
+                            <li>Басқа балалармен ойнайды</li>
+                          </ul>
+                        </div>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                </div>
+
+                {/* 5 years */}
+                <div className="bg-orange-50 border-t-4 border-orange-400 rounded-b-xl shadow-sm hover:shadow-md transition duration-300">
+                  <button onClick={() => toggleAdvice('age5')} className="w-full text-left p-5 flex items-center justify-between cursor-pointer bg-transparent border-none">
+                    <span className="bg-orange-200 text-orange-800 text-sm font-bold px-3 py-1 rounded-full">5 жас</span>
+                    <svg className={`w-5 h-5 text-orange-500 shrink-0 transform transition-transform duration-300 ${openAdvice['age5'] ? 'rotate-180' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7"></path></svg>
+                  </button>
+                  <AnimatePresence>
+                    {openAdvice['age5'] && (
+                      <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.3 }} className="overflow-hidden">
+                        <div className="px-5 pb-5 pt-0">
+                          <ul className="text-gray-600 text-sm space-y-2 list-disc pl-4 marker:text-orange-400">
+                            <li>Оқиғаларды жүйелі баяндайды</li>
+                            <li>Өз бетінше киіне алады</li>
+                            <li>Ережелермен ойнайтын ойындарды түсінеді</li>
+                          </ul>
+                        </div>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                </div>
+
+                {/* 6 years */}
+                <div className="bg-orange-50 border-t-4 border-orange-400 rounded-b-xl shadow-sm hover:shadow-md transition duration-300">
+                  <button onClick={() => toggleAdvice('age6')} className="w-full text-left p-5 flex items-center justify-between cursor-pointer bg-transparent border-none">
+                    <span className="bg-orange-200 text-orange-800 text-sm font-bold px-3 py-1 rounded-full">6 жас</span>
+                    <svg className={`w-5 h-5 text-orange-500 shrink-0 transform transition-transform duration-300 ${openAdvice['age6'] ? 'rotate-180' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7"></path></svg>
+                  </button>
+                  <AnimatePresence>
+                    {openAdvice['age6'] && (
+                      <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.3 }} className="overflow-hidden">
+                        <div className="px-5 pb-5 pt-0">
+                          <ul className="text-gray-600 text-sm space-y-2 list-disc pl-4 marker:text-orange-400">
+                            <li>Қарапайым мысалдар шығарады</li>
+                            <li>Күрделі нұсқауларды орындайды</li>
+                            <li>Мектепке дайындық белгілері</li>
+                          </ul>
+                        </div>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                </div>
+
+              </div>
+            </div>
+
+            {/* 5. Жиі қойылатын сұрақтар */}
+            <div>
+              <h2 className="text-xl font-bold text-gray-700 mb-4 flex items-center gap-2">
+                <svg className="w-6 h-6 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                Жиі қойылатын сұрақтар
+              </h2>
+              <div className="space-y-3">
+                
+                {[
+                  { q: "Балам сайтта қанша уақыт болуы керек?", a: "Күніне 15-20 минуттан асырмауға тырысыңыз. Негізгі мақсат — ойын арқылы кішкене ғана жаңа білім алу." },
+                  { q: "Балам тапсырманы орындай алмай жатса не істеу керек?", a: "Оны асықтырмаңыз. Бірге отырып түсіндіріңіз, қатесін түзетуге мүмкіндік беріп, кішкентай жетістігі үшін де мақтаңыз." },
+                  { q: "Сайттағы прогресс сақталады ма?", a: "Әзірге бұл демо-нұсқа болғандықтан, прогресс тек ағымдағы сессия үшін сақталады (бетті жаңартқанша)." },
+                  { q: "Балама қандай жаста бұл сайт жарайды?", a: "Сайт 3-6 жас аралығындағы мектепке дейінгі балалардың танымдық дағдыларын дамытуға арналған." }
+                ].map((faq, i) => (
+                  <div key={i} className="bg-blue-50 border border-blue-100 rounded-lg overflow-hidden transition-all duration-300">
+                    <button 
+                      onClick={() => setOpenFaq(openFaq === i ? null : i)}
+                      className="w-full flex items-center justify-between p-4 text-left cursor-pointer hover:bg-blue-100/50 transition-colors border-none bg-transparent"
+                    >
+                      <span className="font-semibold text-gray-800 text-sm md:text-base">{faq.q}</span>
+                      <svg className={`w-5 h-5 text-blue-500 shrink-0 transform transition-transform duration-300 ${openFaq === i ? 'rotate-180' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7"></path></svg>
+                    </button>
+                    <AnimatePresence>
+                      {openFaq === i && (
+                        <motion.div
+                          initial={{ height: 0, opacity: 0 }}
+                          animate={{ height: 'auto', opacity: 1 }}
+                          exit={{ height: 0, opacity: 0 }}
+                          transition={{ duration: 0.3, ease: 'easeInOut' }}
+                          className="overflow-hidden"
+                        >
+                          <div className="p-4 pt-0 text-gray-600 text-sm leading-relaxed border-t border-blue-100">
+                            {faq.a}
+                          </div>
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
+                  </div>
+                ))}
+
+              </div>
+            </div>
+
+          </div>
+        )}
+
+        {/* --- ҚҰРАСТЫРУ МЕНЮ --- */}
+        {view === 'construction_menu' && (
+          <div className="menu-layout">
+            <GlobalBackButton onClick={() => setView('main')} />
+            <Mascot customText={<>Құрылысқа қош келдің! 🧱</>} />
+            <div className="cards-grid">
+              <motion.a href="#" className="card card-1" onClick={(e) => { e.preventDefault(); clickSound.play(); setView('construction_build'); setConstructShapes([]); }} whileHover={{ scale: 1.05, rotate: 3 }} whileTap={{ scale: 0.95 }}>
+                <div className="card-icon">🏗️</div>
+                <div className="card-title">Құрастыр</div>
+              </motion.a>
+              <motion.a href="#" className="card card-3" onClick={(e) => { e.preventDefault(); clickSound.play(); setView('construction_quiz'); setConstructQuizIdx(0); setConstructQuizFinished(false); }} whileHover={{ scale: 1.05, rotate: -3 }} whileTap={{ scale: 0.95 }}>
+                <div className="card-icon">🤔</div>
+                <div className="card-title">Не болады?</div>
+              </motion.a>
+              <motion.a href="#" className="card card-5" onClick={(e) => { e.preventDefault(); clickSound.play(); setView('construction_steps_menu'); }} whileHover={{ scale: 1.05, rotate: 3 }} whileTap={{ scale: 0.95 }}>
+                <div className="card-icon">📖</div>
+                <div className="card-title">Қадамдап құрастыр</div>
+              </motion.a>
+            </div>
+          </div>
+        )}
+
+        {/* --- ҚҰРАСТЫРУ: ҚҰРАСТЫР (ЕРКІН ОЙЫН) --- */}
+        {view === 'construction_build' && (
+          <div className="flex flex-col h-[90vh] w-full max-w-5xl mx-auto bg-white/90 backdrop-blur-md rounded-3xl shadow-xl overflow-hidden relative border-8 border-var(--color-1)">
+            <GlobalBackButton onClick={() => setView('construction_menu')} />
+            <div className="flex-1 relative bg-blue-50/50 overflow-hidden" id="build-area">
+              {constructShapes.map((shape) => (
+                <motion.div
+                  key={shape.id}
+                  drag
+                  dragMomentum={false}
+                  dragConstraints={{ left: -400, right: 400, top: -300, bottom: 300 }}
+                  style={{ position: 'absolute', top: '40%', left: '40%', x: shape.x, y: shape.y, zIndex: shape.id, cursor: 'grab' }}
+                  whileDrag={{ scale: 1.1, cursor: 'grabbing', zIndex: 99999 }}
+                >
+                  <ShapeSVG type={shape.type} color={shape.color} size={shape.type === 'rect' ? '120px' : '80px'} />
+                </motion.div>
+              ))}
+            </div>
+            
+            <div className="h-40 bg-white border-t-4 border-gray-100 p-4 flex flex-col gap-2">
+              <div className="flex justify-between items-center px-4 mb-2">
+                <span className="font-bold text-gray-600">Пішінді таңдаңыз:</span>
+                <div className="flex gap-4">
+                  <button onClick={() => setConstructShapes([])} className="px-4 py-2 bg-red-100 text-red-600 font-bold rounded-xl hover:bg-red-200 transition-colors cursor-pointer border-none shadow-sm">Өшір</button>
+                  <button onClick={() => { playAudio('/jaraysyn.mp3'); setShowBuildResult(true); }} className="px-4 py-2 bg-green-500 text-white font-bold rounded-xl hover:bg-green-600 transition-colors cursor-pointer border-none shadow-md">Сақта</button>
+                </div>
+              </div>
+              <div className="flex-1 flex items-center justify-center gap-6 overflow-x-auto pb-2">
+                {[
+                  {type: 'square', color: '#FF3B30'}, {type: 'square', color: '#007AFF'}, {type: 'square', color: '#34C759'},
+                  {type: 'triangle', color: '#FF3B30'}, {type: 'triangle', color: '#FFCC00'}, {type: 'triangle', color: '#AF52DE'},
+                  {type: 'circle', color: '#007AFF'}, {type: 'circle', color: '#34C759'}, {type: 'circle', color: '#FF9500'},
+                  {type: 'rect', color: '#FF3B30'}, {type: 'rect', color: '#FFCC00'}, {type: 'rect', color: '#007AFF'},
+                ].map((item, i) => (
+                  <button 
+                    key={i} 
+                    onClick={() => { clickSound.play(); setConstructShapes([...constructShapes, { id: Date.now(), type: item.type, color: item.color, x: Math.random()*100-50, y: Math.random()*100-50 }]); }}
+                    className="w-16 h-16 shrink-0 rounded-xl bg-gray-50 border-2 border-gray-200 flex items-center justify-center hover:bg-gray-100 hover:scale-110 transition-transform cursor-pointer"
+                  >
+                    <ShapeSVG type={item.type} color={item.color} size={item.type === 'rect' ? '40px' : '30px'} />
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <AnimatePresence>
+              {showBuildResult && (
+                <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="absolute inset-0 bg-white/95 backdrop-blur-sm z-50 flex flex-col items-center justify-center">
+                  <Confetti width={typeof window !== 'undefined' ? window.innerWidth : 800} height={typeof window !== 'undefined' ? window.innerHeight : 600} recycle={false} numberOfPieces={200} />
+                  <motion.img src="/mascot.png" alt="Көңілді қоян" className="w-48 h-48 mb-6" animate={{ y: [0, -20, 0] }} transition={{ duration: 1, repeat: Infinity }} />
+                  <h2 className="text-4xl font-bold text-green-500 mb-8">Тамаша ғимарат!</h2>
+                  <button onClick={() => setShowBuildResult(false)} className="px-8 py-4 bg-blue-500 text-white text-xl font-bold rounded-2xl hover:bg-blue-600 transition-colors cursor-pointer border-none shadow-lg">Артқа</button>
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </div>
+        )}
+
+        {/* --- ҚҰРАСТЫРУ: НЕ БОЛАДЫ? (ВИКТОРИНА) --- */}
+        {view === 'construction_quiz' && (
+          <div className="quiz-layout">
+            <GlobalBackButton onClick={() => setView('construction_menu')} />
+            {constructQuizFinished ? (
+              <motion.div initial={{ scale: 0.8, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="flex flex-col items-center bg-white p-10 rounded-3xl shadow-2xl">
+                <Confetti width={typeof window !== 'undefined' ? window.innerWidth : 800} height={typeof window !== 'undefined' ? window.innerHeight : 600} recycle={false} numberOfPieces={300} />
+                <h1 style={{ color: 'var(--color-3)', fontSize: '3rem', marginBottom: '20px' }}>Жарайсың! 🌟</h1>
+                <Mascot customText={<>Сен нағыз шеберсің!</>} />
+              </motion.div>
+            ) : (
+              <motion.div key={constructQuizIdx} initial={{ x: 100, opacity: 0 }} animate={{ x: 0, opacity: 1 }} exit={{ x: -100, opacity: 0 }} className="bg-white rounded-3xl shadow-xl p-8 max-w-4xl w-full flex flex-col items-center">
+                <h2 className="text-3xl font-bold text-gray-800 mb-10 text-center">Мына пішіндерден не болады?</h2>
+                
+                <div className="relative w-64 h-64 bg-blue-50 rounded-full border-8 border-blue-100 flex items-center justify-center mb-12 shadow-inner">
+                  <div className="relative w-full h-full flex items-center justify-center">
+                    {constructionQuizData[constructQuizIdx].image.map((shape, i) => (
+                      <div key={i} style={{ position: 'absolute', transform: `translate(${shape.x - 50}px, ${shape.y - 50}px) rotate(${shape.rotate || 0}deg)` }}>
+                        <ShapeSVG type={shape.type} color={shape.color} size={shape.h ? shape.h : '60px'} />
+                      </div>
+                    ))}
+                  </div>
+                  <AnimatePresence>
+                    {constructQuizFeedback === 'correct' && (
+                      <motion.div initial={{ scale: 0 }} animate={{ scale: 1 }} exit={{ scale: 0 }} className="absolute inset-0 flex items-center justify-center bg-green-500/20 rounded-full backdrop-blur-sm z-10">
+                        <span className="text-6xl">✅</span>
+                      </motion.div>
+                    )}
+                    {constructQuizFeedback === 'wrong' && (
+                      <motion.div initial={{ scale: 0 }} animate={{ scale: 1 }} exit={{ scale: 0 }} className="absolute inset-0 flex items-center justify-center bg-red-500/20 rounded-full backdrop-blur-sm z-10">
+                        <span className="text-6xl">❌</span>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-6 w-full">
+                  {constructionQuizData[constructQuizIdx].options.map((opt, i) => (
+                    <motion.button
+                      key={i}
+                      whileHover={{ scale: 1.05 }}
+                      whileTap={{ scale: 0.95 }}
+                      onClick={() => {
+                        if (constructQuizFeedback) return;
+                        if (opt.text === constructionQuizData[constructQuizIdx].correct) {
+                          setConstructQuizFeedback('correct');
+                          successSound.play();
+                          playAudio('/jaraysyn.mp3');
+                          setTimeout(() => {
+                            setConstructQuizFeedback(null);
+                            if (constructQuizIdx < constructionQuizData.length - 1) {
+                              setConstructQuizIdx(constructQuizIdx + 1);
+                            } else {
+                              setConstructQuizFinished(true);
+                              playAudio('/jaraysyn.mp3');
+                            }
+                          }, 1500);
+                        } else {
+                          setConstructQuizFeedback('wrong');
+                          playAudio('/logic_wrong.mp3');
+                          setTimeout(() => setConstructQuizFeedback(null), 1000);
+                        }
+                      }}
+                      className="bg-gray-50 border-4 border-gray-200 hover:border-blue-400 rounded-2xl p-6 flex flex-col items-center gap-4 cursor-pointer transition-colors shadow-sm"
+                    >
+                      <span className="text-5xl">{opt.icon}</span>
+                      <span className="text-xl font-bold text-gray-700">{opt.text}</span>
+                    </motion.button>
+                  ))}
+                </div>
+                
+                {constructQuizFeedback === 'wrong' && (
+                  <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="text-red-500 font-bold text-xl mt-6">Тағы қара!</motion.div>
+                )}
+              </motion.div>
+            )}
+          </div>
+        )}
+
+        {/* --- ҚҰРАСТЫРУ: ҚАДАМДАП ҚҰРАСТЫР МЕНЮ --- */}
+        {view === 'construction_steps_menu' && (
+          <div className="menu-layout flex flex-col items-center max-w-7xl w-full mx-auto p-4 pt-10 relative">
+            <GlobalBackButton onClick={() => setView('construction_menu')} />
+            <Mascot customText={<>Қайсысын құрастырамыз?</>} />
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 w-full mt-8">
+              {constructionStepsData.map((model) => (
+                <motion.div
+                  key={model.id}
+                  whileHover={{ scale: 1.02 }}
+                  whileTap={{ scale: 0.98 }}
+                  onClick={() => {
+                    clickSound.play();
+                    setActiveStepModel(model);
+                    setCurrentStepIdx(0);
+                    setView('construction_step_build');
+                  }}
+                  className={`relative p-6 rounded-[30px] cursor-pointer border-8 bg-white shadow-xl flex items-center justify-between overflow-hidden transition hover:shadow-2xl ${model.color}`}
+                >
+                  <div className="flex flex-col gap-3 z-10">
+                    <h3 className="text-3xl font-bold text-gray-800">{model.title}</h3>
+                    <span className="text-lg font-bold px-4 py-2 rounded-full bg-white/90 text-gray-800 border-2 border-current w-max shadow-sm">{model.level}</span>
+                  </div>
+                  <div className="relative w-32 h-32 flex items-center justify-center bg-white/50 rounded-full border-4 border-white/50 shadow-inner">
+                    <div style={{ transform: 'scale(0.8)', position: 'relative', width: '100px', height: '100px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                      {model.resultImg.map((shape, i) => (
+                        <div key={i} style={{ position: 'absolute', transform: `translate(${shape.x - 50}px, ${shape.y - 50}px) rotate(${shape.rotate || 0}deg)` }}>
+                          <ShapeSVG type={shape.type} color={shape.color} size={shape.size || '40px'} />
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </motion.div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* --- ҚҰРАСТЫРУ: ҚАДАМДАП ҚҰРАСТЫР ПРОЦЕСС --- */}
+        {view === 'construction_step_build' && activeStepModel && (
+          <div className="flex flex-col h-[90vh] w-full max-w-5xl mx-auto bg-white/90 backdrop-blur-md rounded-3xl shadow-xl overflow-hidden relative border-8 border-blue-200">
+            <div className="absolute top-4 left-4 z-50">
+              <button onClick={() => { clickSound.play(); if (currentStepIdx > 0) setCurrentStepIdx(currentStepIdx - 1); else setView('construction_steps_menu'); }} className="px-6 py-3 bg-white/80 backdrop-blur-md hover:bg-gray-100 text-gray-800 font-bold rounded-full shadow-md text-xl cursor-pointer flex items-center gap-2 border-2 border-gray-200">
+                ⬅ Артқа
+              </button>
+            </div>
+            
+            <div className="h-20 bg-white border-b-4 border-blue-100 flex items-center justify-center gap-3 px-8 shadow-sm relative z-40">
+              {Array.from({ length: activeStepModel.steps.length }).map((_, i) => (
+                <div key={i} className={`h-4 flex-1 rounded-full ${i < currentStepIdx ? 'bg-green-500' : (i === currentStepIdx && currentStepIdx > 0 ? 'bg-yellow-400' : 'bg-gray-200')} transition-colors duration-300 shadow-inner`} />
+              ))}
+            </div>
+
+            <div className="flex-1 flex flex-col items-center justify-center p-8 bg-blue-50/50 relative overflow-hidden">
+              <AnimatePresence mode="wait">
+                {currentStepIdx === 0 && (
+                  <motion.div key="intro" initial={{ scale: 0.8, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.8, opacity: 0 }} className="flex flex-col items-center justify-center h-full">
+                    <h2 className="text-5xl font-bold text-gray-800 mb-8">{activeStepModel.title}</h2>
+                    <div className="relative w-64 h-64 bg-white rounded-full shadow-xl border-8 border-blue-100 flex items-center justify-center mb-10">
+                      {activeStepModel.resultImg.map((shape, i) => (
+                        <div key={i} style={{ position: 'absolute', transform: `translate(${shape.x - 50}px, ${shape.y - 50}px) rotate(${shape.rotate || 0}deg)` }}>
+                          <ShapeSVG type={shape.type} color={shape.color} size={shape.size || '60px'} />
+                        </div>
+                      ))}
+                    </div>
+                    <Mascot customText={<>Мынаны құрастырайық!</>} />
+                    <button onClick={() => { clickSound.play(); setCurrentStepIdx(1); }} className="mt-8 px-12 py-5 bg-green-500 hover:bg-green-600 text-white font-bold text-3xl rounded-3xl shadow-xl transform transition hover:scale-105 cursor-pointer">Бастау 🚀</button>
+                  </motion.div>
+                )}
+
+                {currentStepIdx > 0 && currentStepIdx <= activeStepModel.steps.length && (
+                  <motion.div key={`step-${currentStepIdx}`} initial={{ x: 100, opacity: 0 }} animate={{ x: 0, opacity: 1 }} exit={{ x: -100, opacity: 0 }} className="flex flex-col items-center w-full h-full max-w-4xl justify-between pb-4">
+                    <h3 className="text-3xl font-bold text-gray-700 bg-white px-8 py-5 rounded-3xl shadow-md border-2 border-gray-100 text-center w-full z-10">{activeStepModel.steps[currentStepIdx-1].text}</h3>
+                    
+                    <div className="flex-1 flex items-center justify-center w-full my-6">
+                      <div className="relative w-[400px] h-[400px] bg-white rounded-[40px] shadow-2xl border-8 border-blue-100 flex items-center justify-center">
+                        {activeStepModel.steps[currentStepIdx-1].img.map((shape, i) => (
+                          <div key={i} style={{ position: 'absolute', transform: `translate(${shape.x - 50}px, ${shape.y - 50}px) rotate(${shape.rotate || 0}deg)` }}>
+                            <ShapeSVG type={shape.type} color={shape.color} size={shape.size || '80px'} />
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+
+                    <button 
+                      onClick={() => { 
+                        clickSound.play();
+                        if (currentStepIdx === activeStepModel.steps.length) {
+                          playAudio('/jaraysyn.mp3');
+                        }
+                        setCurrentStepIdx(currentStepIdx + 1);
+                      }} 
+                      className="px-12 py-5 bg-blue-500 hover:bg-blue-600 text-white font-bold text-3xl rounded-3xl shadow-xl transform transition hover:scale-105 w-full md:w-auto z-10 cursor-pointer"
+                    >
+                      Дайын! Келесі қадам ✅
+                    </button>
+                  </motion.div>
+                )}
+
+                {currentStepIdx > activeStepModel.steps.length && (
+                  <motion.div key="finish" initial={{ scale: 0.8, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="flex flex-col items-center justify-center h-full z-50">
+                    <Confetti width={window.innerWidth} height={window.innerHeight} recycle={false} numberOfPieces={300} />
+                    <div className="relative w-72 h-72 bg-white rounded-full shadow-2xl border-8 border-green-300 flex items-center justify-center mb-10">
+                      {activeStepModel.resultImg.map((shape, i) => (
+                        <div key={i} style={{ position: 'absolute', transform: `translate(${shape.x - 50}px, ${shape.y - 50}px) rotate(${shape.rotate || 0}deg)` }}>
+                          <ShapeSVG type={shape.type} color={shape.color} size={shape.size || '60px'} />
+                        </div>
+                      ))}
+                    </div>
+                    <Mascot customText={<>Сенде де осылай шықты ма? Жарайсың!</>} />
+                    <button onClick={() => { clickSound.play(); setView('construction_steps_menu'); }} className="mt-10 px-12 py-5 bg-green-500 hover:bg-green-600 text-white font-bold text-2xl rounded-3xl shadow-xl transform transition hover:scale-105 cursor-pointer">Тағы да құрастыру</button>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </div>
+          </div>
+        )}
 
       </div>
 
@@ -1834,19 +2579,49 @@ function App() {
         )}
       </AnimatePresence>
 
-      <div className={`modal-overlay ${modalOpen ? 'active' : ''}`} id="parentModal">
-        <div className="modal-content">
-          <h2>Ересектерге арналған тексеріс</h2>
-          <p>Бұл бөлімге кіру үшін мысалды шешіңіз:</p>
-          <div className="math-problem">7 + 8 = ?</div>
-          <div className="math-options">
-            {[12, 15, 18].map(num => (
-              <motion.button key={num} className="math-btn" onClick={() => handleMathAnswer(num)} animate={answerStatus === 'wrong' && num !== 15 ? { x: [-5, 5, -5, 5, 0] } : {}} style={{ backgroundColor: answerStatus === 'correct' && num === 15 ? '#2ecc71' : answerStatus === 'wrong' && num !== 15 ? '#e74c3c' : '' }}>{num}</motion.button>
-            ))}
-          </div>
-          <button className="close-modal" onClick={() => { clickSound.play(); setModalOpen(false); }}>Болдырмау</button>
-        </div>
-      </div>
+      <AnimatePresence>
+        {showParentsAuth && (
+          <motion.div 
+            initial={{ opacity: 0 }} 
+            animate={{ opacity: 1 }} 
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-[1000] font-sans"
+          >
+            <div className="bg-white rounded-xl shadow-2xl p-8 max-w-md w-full mx-4 relative text-center text-gray-800">
+              <button 
+                className="absolute top-4 right-4 text-gray-400 hover:text-gray-600 font-bold text-xl leading-none bg-transparent border-none cursor-pointer"
+                onClick={() => setShowParentsAuth(false)}
+              >
+                &times;
+              </button>
+              <h2 className="text-2xl font-bold mb-2 text-gray-800">Ересектерге арналған тексеріс</h2>
+              <p className="text-gray-600 mb-6 text-base">Бұл бөлімге кіру үшін мысалды шешіңіз:</p>
+              
+              <div className="text-4xl font-semibold text-gray-700 mb-8 tracking-widest">
+                {parentsAuthQuestion.q}
+              </div>
+              
+              <div className="flex justify-center gap-4 mb-4">
+                {parentsAuthQuestion.options.map((num, i) => (
+                  <button 
+                    key={i} 
+                    onClick={() => handleParentsAuth(num)}
+                    className="w-16 h-16 rounded-lg bg-gray-100 hover:bg-gray-200 border border-gray-300 text-xl font-medium text-gray-700 cursor-pointer transition flex items-center justify-center"
+                  >
+                    {num}
+                  </button>
+                ))}
+              </div>
+              
+              {parentsAuthError && (
+                <div className="text-red-500 font-medium mt-4">
+                  Қайта көріңіз
+                </div>
+              )}
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </>
   );
 }

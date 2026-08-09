@@ -1,3 +1,7 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
 :root {
     --bg-color: #f0f8ff;
     --text-color: #333333;
@@ -154,11 +158,13 @@ body {
 }
 
 .card-title {
-    font-size: 1.8rem;
+    font-size: 1.3rem;
     font-weight: 700;
     text-align: center;
     text-shadow: 1px 2px 4px rgba(0,0,0,0.2);
     line-height: 1.2;
+    word-break: break-word;
+    hyphens: auto;
 }
 
 /* Card Colors */
@@ -441,7 +447,9 @@ body {
     }
     
     .card-title {
-        font-size: 1.2rem;
+        font-size: 1.0rem;
+        word-break: break-word;
+        hyphens: auto;
     }
     
     .parents-corner {
